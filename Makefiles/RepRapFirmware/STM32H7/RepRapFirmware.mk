@@ -13,7 +13,13 @@ RRF_SRC_DIRS += Hardware/TGBTC/Hardware
 
 #networking support?
 ifeq ($(NETWORK), ETHERNET)
-	$(info Ethernet is not supported on STM32H7:)
+	RRF_SRC_DIRS += Networking Hardware/TGBTC/Ethernet
+	RRF_SRC_DIRS += Networking/MQTT Networking/MQTT/MQTT_C/src
+	RRF_SRC_DIRS += Networking/MulticastDiscovery
+	RRF_SRC_DIRS += Networking/LwipEthernet Networking/LwipEthernet/GMAC
+	LWIP_DIR = Networking/LwipEthernet/Lwip/src
+	RRF_SRC_DIRS += $(LWIP_DIR)/core $(LWIP_DIR)/core/ipv4 $(LWIP_DIR)/apps/mdns $(LWIP_DIR)/apps/netbiosns
+	RRF_SRC_DIRS += Sbc
 else ifeq ($(NETWORK), COMBINED) 
 	RRF_SRC_DIRS += Networking Networking/ESP8266WiFi Hardware/TGBTC/Networking/ESP8266WiFi
 	RRF_SRC_DIRS += Networking/MQTT Networking/MQTT/MQTT_C/src
@@ -44,6 +50,10 @@ else ifeq ($(TMC51XX), true)
 	RRF_OBJ_SRC_CXX += $(RRF_SRC_BASE)/Movement/StepperDrivers/DriverMode.cpp
 endif
 RRF_OBJ_SRC_CXX += $(RRF_SRC_BASE)/Movement/StepperDrivers/DriverData.cpp
+ifeq ($(NETWORK), ETHERNET)
+	RRF_OBJ_SRC_C += $(RRF_SRC_BASE)/Networking/LwipEthernet/Lwip/src/netif/ethernet.c
+	RRF_OBJ_SRC_C += $(RRF_SRC_BASE)/Networking/LwipEthernet/Lwip/src/api/err.c
+endif
 
 # use Duet versions of FatFs files
 RRF_OBJ_SRC_C += $(RRF_SRC_BASE)/Libraries/Fatfs/ff.c
@@ -62,6 +72,9 @@ ifeq ($(NETWORK), WIFI)
 	RRF_INCLUDES += -IWiFiSocketServerRTOS/src/include -I$(RRF_SRC_BASE)/Networking/MQTT/MQTT_C/include
 else ifeq ($(NETWORK), COMBINED)
 	RRF_INCLUDES += -IWiFiSocketServerRTOS/src/include -I$(RRF_SRC_BASE)/Networking/MQTT/MQTT_C/include
+else ifeq ($(NETWORK), ETHERNET)
+	RRF_INCLUDES += -IWiFiSocketServerRTOS/src/include -I$(RRF_SRC_BASE)/Networking/MQTT/MQTT_C/include
+	RRF_INCLUDES += -I$(RRF_SRC_BASE)/Networking/LwipEthernet/Lwip -I$(RRF_SRC_BASE)/Networking/LwipEthernet/Lwip/src/include
 endif
 RRF_INCLUDES += -IIAP/src
 #end RRF

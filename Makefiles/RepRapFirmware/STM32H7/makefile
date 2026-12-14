@@ -65,6 +65,19 @@ LINKER_SCRIPT_BASE = $(REPRAPFIRMWARE_DIR)/src/Hardware/TGBTC/variants/$(VARIANT
 
 
 
+# Set BOOTLOADER=false to link at the start of flash, for a board with no bootloader
+BOOTLOADER ?= true
+ifeq ($(BOOTLOADER), false)
+    LINKER_SCRIPT_BASE := $(LINKER_SCRIPT_BASE)_nobootloader
+    VECT_OFFSET = 0x00000
+else
+    VECT_OFFSET = 0x20000
+endif
+
+# Set HSE_VALUE (in Hz) and HSE_BYPASS=true for boards not clocked by a 25MHz crystal
+HSE_VALUE ?=
+HSE_BYPASS ?= false
+
 #Path to the linker Script
 LINKER_SCRIPT  = $(LINKER_SCRIPT_BASE).ld
 $(info - Linker Script used: $(LINKER_SCRIPT))
@@ -81,8 +94,13 @@ FLAGS  += -DUSE_SSP1=1 -DUSE_SSP2=1 -DUSE_SSP3=1 -DUSE_SSP4=1 -DUSE_SSP5=1 -DUSE
 # SDIO configuration
 FLAGS  += -DUSE_SDIO=1
 # General configuration
-FLAGS += -DRTOS -DFREERTOS_USED -DUSB_PRODUCT=\"RepRapFirmware\" -DVECT_TAB_OFFSET=0x20000
-#FLAGS += -DRTOS -DFREERTOS_USED -DUSB_PRODUCT=\"RepRapFirmware\" -DVECT_TAB_OFFSET=0x00000
+FLAGS += -DRTOS -DFREERTOS_USED -DUSB_PRODUCT=\"RepRapFirmware\" -DVECT_TAB_OFFSET=$(VECT_OFFSET)
+ifneq ($(HSE_VALUE),)
+    FLAGS += -DHSE_VALUE=$(HSE_VALUE)
+endif
+ifeq ($(HSE_BYPASS), true)
+    FLAGS += -DHSE_BYPASS_CLOCK
+endif
 FLAGS += -DTG_BTC=1 -DTGBTC=1 -DSTM32BTC=1 -DHAL_RRF=1 -DFORCE_ESTACK=1 -DSUPPORT_CAN=1
 FLAGS +=  -Wall -c -mfpu=fpv5-d16 -mfloat-abi=hard -mfp16-format=ieee -mcpu=cortex-m7 -mthumb -fno-math-errno -mno-unaligned-access -ffunction-sections -fdata-sections
 FLAGS += -nostdlib -Wdouble-promotion -fsingle-precision-constant -fstack-usage
@@ -104,6 +122,9 @@ ifeq ($(NETWORK), WIFI)
 else ifeq ($(NETWORK), COMBINED)
         $(info - Networking: ESP WIFI) 
         FLAGS += -DCOMBINEDFW -DMQTT_USE_CUSTOM_SOCKET_HANDLE -DMQTTC_PAL_FILE="Networking/MQTT/mqtt_pal.h"
+else ifeq ($(NETWORK), ETHERNET)
+        $(info - Networking: on-chip Ethernet)
+        FLAGS += -DCOMBINEDFW -DTG_ETHERNET -DHAL_ETH_MODULE_ENABLED -DETH_RX_DESC_CNT=8 -DMQTT_USE_CUSTOM_SOCKET_HANDLE -DMQTTC_PAL_FILE="Networking/MQTT/mqtt_pal.h"
 else ifeq ($(NETWORK), SBC)
         $(info - SBC Interface Enabled)
         FLAGS += -DLPC_SBC
