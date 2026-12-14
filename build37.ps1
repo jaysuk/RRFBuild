@@ -6,7 +6,7 @@ param(
     [ValidateSet('STM32H743', 'STM32H723')] [string]$Variant = 'STM32H743',
     [string]$Vendor = 'fly',
     [string]$Board = 'super8pro_h743',
-    [ValidateSet('COMBINED', 'WIFI', 'SBC', 'ETHERNET')] [string]$Network = 'COMBINED',
+    [ValidateSet('COMBINED', 'WIFI', 'SBC', 'ETHERNET', 'ETHERCAT')] [string]$Network = 'COMBINED',
     [switch]$Clean
 )
 $ErrorActionPreference = 'Stop'

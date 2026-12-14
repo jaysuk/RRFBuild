@@ -27,6 +27,9 @@ else ifeq ($(NETWORK), COMBINED)
 else ifeq ($(NETWORK), WIFI) 
 	RRF_SRC_DIRS += Networking Networking/ESP8266WiFi Hardware/TGBTC/Networking/ESP8266WiFi
 	RRF_SRC_DIRS += Networking/MQTT Networking/MQTT/MQTT_C/src
+else ifeq ($(NETWORK), ETHERCAT)
+	RRF_SRC_DIRS += Sbc Networking
+	RRF_SRC_DIRS += Hardware/TGBTC/EtherCAT Hardware/TGBTC/EtherCAT/soem/src
 else ifeq ($(NETWORK), SBC)
 	RRF_SRC_DIRS += Sbc Networking
 #	RRF_SRC_DIRS += targets/common/NoNetwork
@@ -75,6 +78,11 @@ else ifeq ($(NETWORK), COMBINED)
 else ifeq ($(NETWORK), ETHERNET)
 	RRF_INCLUDES += -IWiFiSocketServerRTOS/src/include -I$(RRF_SRC_BASE)/Networking/MQTT/MQTT_C/include
 	RRF_INCLUDES += -I$(RRF_SRC_BASE)/Networking/LwipEthernet/Lwip -I$(RRF_SRC_BASE)/Networking/LwipEthernet/Lwip/src/include
+endif
+ifeq ($(NETWORK), ETHERCAT)
+	# These come before all other includes, because TinyUSB also has a file called osal.h
+	PRIORITY_INCLUDES += -I$(RRF_SRC_BASE)/Hardware/TGBTC/EtherCAT/soem/include
+	RRF_INCLUDES += -IWiFiSocketServerRTOS/src/include
 endif
 RRF_INCLUDES += -IIAP/src
 #end RRF

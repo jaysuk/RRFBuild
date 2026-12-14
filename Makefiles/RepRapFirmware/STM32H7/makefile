@@ -125,6 +125,9 @@ else ifeq ($(NETWORK), COMBINED)
 else ifeq ($(NETWORK), ETHERNET)
         $(info - Networking: on-chip Ethernet)
         FLAGS += -DCOMBINEDFW -DTG_ETHERNET -DHAL_ETH_MODULE_ENABLED -DETH_RX_DESC_CNT=8 -DMQTT_USE_CUSTOM_SOCKET_HANDLE -DMQTTC_PAL_FILE="Networking/MQTT/mqtt_pal.h"
+else ifeq ($(NETWORK), ETHERCAT)
+        $(info - Networking: none, the on-chip Ethernet MAC is an EtherCAT master)
+        FLAGS += -DCOMBINEDFW -DTG_ETHERCAT -DHAL_ETH_MODULE_ENABLED -DETH_RX_DESC_CNT=8
 else ifeq ($(NETWORK), SBC)
         $(info - SBC Interface Enabled)
         FLAGS += -DLPC_SBC
@@ -151,7 +154,7 @@ CXXFLAGS_CANLIB = $(FLAGS) -std=c++20 -fno-threadsafe-statics -fno-exceptions -f
 
 
 #all Includes (RRF + Core)
-INCLUDES = $(TINYUSB_INCLUDES) $(CORE_INCLUDES) $(RRFLIBRARIES_INCLUDES) $(RRF_INCLUDES) $(RRFLIBC_INCLUDES) $(CANLIB_INCLUDES)
+INCLUDES = $(PRIORITY_INCLUDES) $(TINYUSB_INCLUDES) $(CORE_INCLUDES) $(RRFLIBRARIES_INCLUDES) $(RRF_INCLUDES) $(RRFLIBC_INCLUDES) $(CANLIB_INCLUDES)
 DEPS = $(TINYUSB_OBJS:.o=.d)
 DEPS += $(CORE_OBJS:.o=.d)
 DEPS += $(RRF_OBJS:.o=.d)
