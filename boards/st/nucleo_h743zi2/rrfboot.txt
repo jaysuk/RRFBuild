@@ -1,8 +1,9 @@
 // NUCLEO-H743ZI2 development board (UM2407, MB1364). No stepper drivers or heaters fitted.
 board=nucleo_h743zi2
 board.longName="ST NUCLEO-H743ZI2"
-// SDIO card on CN8: D0-D3 = PC8-PC11, CK = PC12, CMD = PD2
-sdcard.internal.type=2
+// SPI SD socket on CN8 (SPI3): SCK = PC10, MISO = PC11, MOSI = PC12, CS = PC9. For a 4-bit SDIO socket use type 2
+// (D0-D3 = PC8-PC11, CK = PC12, CMD = PD2).
+sdcard.internal.type=3
 // Green LD1 and yellow LD2
 leds.diagnostic=B.0
 leds.activity=E.1
